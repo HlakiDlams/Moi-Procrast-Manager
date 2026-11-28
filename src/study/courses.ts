@@ -11,6 +11,7 @@ import { MATHLIT, PHYSCI, LIFESCI } from './content/school1'
 import { GEOGRAPHY, HISTORY, ACCOUNTING } from './content/school2'
 import { BUSINESS, ECONOMICS, CAT, LIFE_ORIENTATION } from './content/school3'
 import { EXTRA_UNITS } from './content/extras'
+import { MORE_UNITS } from './content/more'
 
 /** Built-in courses. More get added stage by stage. */
 export const COURSES: Course[] = (
@@ -44,7 +45,7 @@ export const COURSES: Course[] = (
   ] as Course[]
 ).map((c) => ({
   ...c,
-  units: [...c.units, ...(EXTRA_UNITS[c.id] ?? [])],
+  units: [...c.units, ...(EXTRA_UNITS[c.id] ?? []), ...(MORE_UNITS[c.id] ?? [])],
   links: COURSE_LINKS[c.id],
 }))
 

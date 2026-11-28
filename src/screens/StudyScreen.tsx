@@ -19,6 +19,8 @@ type Playing = {
   lang?: string
   lesson?: Lesson
   review?: { key: string; q: import('../study/types').Question }[]
+  free?: boolean
+  early?: boolean
 }
 
 function mins(ms: number) {
@@ -205,6 +207,7 @@ export default function StudyScreen({ go }: { go: (t: TabId) => void }) {
   const goalPct = Math.min(100, Math.round((stats.today / Math.max(1, s.dailyXpGoal)) * 100))
 
   async function startReview(onlyDue: boolean) {
+    // due cards are a scheduled review; anything else is practice that leaves your schedule alone
     const list = (onlyDue ? due : cards).slice(0, 10)
     const items: { key: string; q: Question; lang?: string }[] = []
     for (const c of list) {
@@ -222,19 +225,23 @@ export default function StudyScreen({ go }: { go: (t: TabId) => void }) {
       courseId: list[0].courseId,
       vars: theme.tabVars('study'),
       review: items,
+      early: !onlyDue,
     })
   }
 
   function play(c: Course, l: Lesson) {
+    let free = false
     if (hearts.n <= 0) {
-      alert(`You're out of hearts. Next one in ${mins(hearts.nextIn ?? 0)} min, or review your mistakes to earn hearts now.`)
-      return
+      // never block learning: offer practice without hearts instead of a wait
+      free = confirm(`You're out of hearts (next one in ${mins(hearts.nextIn ?? 0)} min). Practise this lesson without hearts? You lose nothing, but earn half the XP.`)
+      if (!free) return
     }
     setPlaying({
       courseId: c.id,
       vars: theme.accentVars(COURSES.indexOf(c)),
       lang: c.lang,
       lesson: l,
+      free,
     })
   }
 
@@ -281,21 +288,29 @@ export default function StudyScreen({ go }: { go: (t: TabId) => void }) {
                   <div>
                     <h2>Review my mistakes</h2>
                     <p className="muted small">
-                      {due.length ? `${due.length} due today` : cards.length ? `Nothing due. ${cards.length} in your deck.` : 'Wrong answers land here so you can fix them.'}
+                      {due.length
+                        ? `${due.length} due now`
+                        : cards.length
+                          ? `${cards.length} in your deck. Nothing is scheduled yet, but you can practise any time.`
+                          : 'Wrong answers land here so you can fix them.'}
                     </p>
                   </div>
                 </div>
-                <div className="btn-row">
-                  <button className="btn btn-primary" disabled={!due.length} onClick={() => startReview(true)}>
-                    Review {due.length ? `(${Math.min(10, due.length)})` : ''}
-                  </button>
-                  {cards.length > 0 && (
-                    <button className="btn" onClick={() => startReview(false)}>
-                      Practise all
+                {cards.length > 0 && (
+                  <div className="btn-row">
+                    {due.length > 0 && (
+                      <button className="btn btn-primary" onClick={() => startReview(true)}>
+                        Review ({Math.min(10, due.length)})
+                      </button>
+                    )}
+                    <button className={'btn' + (due.length ? '' : ' btn-primary')} onClick={() => startReview(false)}>
+                      Practise now ({Math.min(10, cards.length)})
                     </button>
-                  )}
-                </div>
-                <p className="field-hint">Each right answer in review: +2 XP and +1 heart. Cards you keep getting right come back less often.</p>
+                  </div>
+                )}
+                <p className="field-hint">
+                  Review follows your schedule: each right answer is +2 XP and +1 heart, and cards you keep getting right come back less often. Practise has no wait and leaves the schedule alone.
+                </p>
               </section>
 
               {mine.length === 0 && <p className="muted center">No courses yet. Tap the button below to pick some</p>}
@@ -354,7 +369,18 @@ export default function StudyScreen({ go }: { go: (t: TabId) => void }) {
         </div>
       )}
 
-      {playing && <LessonPlayer courseId={playing.courseId} lesson={playing.lesson} review={playing.review} vars={playing.vars} lang={playing.lang} onClose={() => setPlaying(null)} />}
+      {playing && (
+        <LessonPlayer
+          courseId={playing.courseId}
+          lesson={playing.lesson}
+          review={playing.review}
+          vars={playing.vars}
+          lang={playing.lang}
+          free={playing.free}
+          early={playing.early}
+          onClose={() => setPlaying(null)}
+        />
+      )}
     </>
   )
 }

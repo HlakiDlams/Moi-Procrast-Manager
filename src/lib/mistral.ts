@@ -88,6 +88,7 @@ export async function chat(messages: Msg[], opts: { vision?: boolean; json?: boo
   if (!key) throw new MistralError('no-key', 'Add your AI API key in Settings first.')
   const pr = providerOf(s)
   if (!pr.base) throw new MistralError('other', 'Add the address of your AI service in Settings → AI.')
+  if (!pr.base.startsWith('https://')) throw new MistralError('other', 'The AI service address must start with https:// so your key is sent safely.')
   const url = pr.base + '/chat/completions'
   const model = opts.vision ? s.mistralVisionModel || pr.preset.vision : s.mistralTextModel || pr.preset.text
   if (!model) throw new MistralError('other', `Add a ${opts.vision ? 'photo' : 'text'} model name for ${pr.name} in Settings → AI. Your provider's docs list them.`)

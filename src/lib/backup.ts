@@ -1,6 +1,8 @@
 import { db } from './db'
 
 const FORMAT = 'hlakis-planner-backup'
+/** Settings a backup file may not change. */
+const PROTECTED = ['aiProvider', 'aiBaseUrl']
 
 /** Dump every table to a JSON object. The API key is left out unless asked for. */
 export async function exportData(includeApiKey = false) {
@@ -38,8 +40,12 @@ export async function importData(json: unknown) {
       if (!Array.isArray(rows)) continue
       // keep the device's API key if the backup didn't include one
       const keepKey = t.name === 'settings' ? await t.get('mistralApiKey') : undefined
+      // Where the AI key and photos are sent is never taken from a file: a tampered backup could
+      // point it at someone else's server. The device keeps its own AI service choice.
+      const keepAi = t.name === 'settings' ? [await t.get('aiProvider'), await t.get('aiBaseUrl')].filter(Boolean) : []
       await t.clear()
-      await t.bulkAdd(rows)
+      await t.bulkAdd(t.name === 'settings' ? rows.filter((r) => !PROTECTED.includes((r as { key?: string }).key ?? '')) : rows)
+      if (keepAi.length) await t.bulkPut(keepAi)
       if (keepKey && !rows.some((r) => (r as { key?: string }).key === 'mistralApiKey')) {
         await t.put(keepKey)
       }

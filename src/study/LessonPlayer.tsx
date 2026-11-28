@@ -28,9 +28,15 @@ export default function LessonPlayer({
   review,
   vars,
   lang,
+  free,
+  early,
   onClose,
 }: {
   lang?: string
+  /** played without hearts (out of hearts): nothing is lost, XP is halved */
+  free?: boolean
+  /** practising early: answers do not change the review schedule */
+  early?: boolean
   courseId: string
   lesson?: Lesson
   review?: { key: string; q: Question; lang?: string }[]
@@ -66,7 +72,7 @@ export default function LessonPlayer({
       navigator.vibrate?.([80, 60, 80])
     }
     if (isReview) {
-      await reviewResult(item.key!, a.correct)
+      if (!early) await reviewResult(item.key!, a.correct)
       return
     }
     if (!a.correct) {
@@ -76,8 +82,10 @@ export default function LessonPlayer({
         // see it again at the end of the lesson
         setQueue((qs) => [...qs, { q: item.q, attempt: item.attempt + 1 }])
       }
-      const left = await changeHearts(-1)
-      if (left <= 0) setOutOfHearts(true)
+      if (!free) {
+        const left = await changeHearts(-1)
+        if (left <= 0) setOutOfHearts(true)
+      }
     }
   }
 
@@ -102,7 +110,7 @@ export default function LessonPlayer({
       return
     }
     const score = Math.round((firstTry.right / Math.max(1, firstTry.total)) * 100)
-    const xp = lesson ? await finishLesson(courseId, lesson.id, score) : firstTry.right * 2
+    const xp = lesson ? await finishLesson(courseId, lesson.id, score, free) : early ? 0 : firstTry.right * 2
     setDone({ xp, score })
   }
 
@@ -117,11 +125,14 @@ export default function LessonPlayer({
         <div className="bar thick player-bar">
           <div className="bar-fill" style={{ width: `${pct}%` }} />
         </div>
-        {!isReview && (
-          <span className="hearts">
-            <Heart size={16} fill="currentColor" /> {hearts.n}
-          </span>
-        )}
+        {!isReview &&
+          (free ? (
+            <span className="pill">Practice</span>
+          ) : (
+            <span className="hearts">
+              <Heart size={16} fill="currentColor" /> {hearts.n}
+            </span>
+          ))}
       </div>
 
       {teach && lesson && (
@@ -193,13 +204,13 @@ export default function LessonPlayer({
         <div className="player-body center">
           <Confetti />
           <div className="done-emoji">{done.score === 100 ? <Trophy size={64} strokeWidth={1.5} /> : <Check size={64} strokeWidth={1.5} />}</div>
-          <h1>{isReview ? 'Review done' : 'Lesson complete'}</h1>
+          <h1>{early ? 'Practice done' : isReview ? 'Review done' : 'Lesson complete'}</h1>
           <p className="muted">
             {firstTry.right}/{firstTry.total} right first time · {done.score}%
           </p>
           <p className="xp-pop">+{done.xp} XP</p>
           {!isReview && done.score < 100 && <p className="small muted">Your mistakes are saved in Review, so you'll see them again in a day or two.</p>}
-          {!isReview && hearts.n < MAX_HEARTS && <p className="small muted">Review mistakes to earn hearts back.</p>}
+          {!isReview && !free && hearts.n < MAX_HEARTS && <p className="small muted">Review mistakes to earn hearts back.</p>}
           <button className="btn btn-primary btn-xl" onClick={onClose}>
             Continue
           </button>

@@ -51,6 +51,7 @@ export default function SettingsScreen() {
   async function testKey() {
     if (!s.mistralApiKey) return setKeyStatus('Add a key first.')
     if (!ai.base) return setKeyStatus('Add the service address first.')
+    if (!ai.base.startsWith('https://')) return setKeyStatus('The address must start with https://')
     if (ai.id === 'custom' && !s.mistralTextModel.trim()) return setKeyStatus('Add a text model name first.')
     setKeyStatus('Checking…')
     try {
@@ -66,7 +67,7 @@ export default function SettingsScreen() {
   async function onImport(file: File) {
     try {
       await importData(JSON.parse(await file.text()))
-      setMsg('Backup restored.')
+      setMsg('Backup restored. For safety, your AI service choice is not restored from a file: check Settings → AI.')
     } catch (e) {
       setMsg(e instanceof Error ? e.message : 'Import failed.')
     }

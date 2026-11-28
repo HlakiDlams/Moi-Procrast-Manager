@@ -49,10 +49,12 @@ export const XP_LESSON = 10
 export const XP_PERFECT = 5
 export const XP_REVIEW = 2
 
-export async function finishLesson(courseId: string, lessonId: string, score: number) {
+/** `practice` = played without hearts: progress is saved but the XP is halved. */
+export async function finishLesson(courseId: string, lessonId: string, score: number, practice = false) {
   const prev = await db.lessons.get(lessonId)
   await db.lessons.put({ lessonId, courseId, at: new Date().toISOString(), best: Math.max(prev?.best ?? 0, score), times: (prev?.times ?? 0) + 1 })
-  const xp = XP_LESSON + (score === 100 ? XP_PERFECT : 0)
+  const full = XP_LESSON + (score === 100 ? XP_PERFECT : 0)
+  const xp = practice ? Math.floor(full / 2) : full
   await addXp(xp, 'study', `Lesson ${lessonId}`)
   return xp
 }
@@ -65,7 +67,8 @@ const GAP = [0, 1, 2, 4, 8, 16]
 export async function addMistake(courseId: string, qid: string) {
   const key = `${courseId}:${qid}`
   const c = await db.cards.get(key)
-  await db.cards.put({ key, courseId, qid, box: 1, due: addDays(localDay(), 1), lapses: (c?.lapses ?? 0) + 1 })
+  // due today: you can retry it right away; later reviews are spaced out
+  await db.cards.put({ key, courseId, qid, box: 1, due: localDay(), lapses: (c?.lapses ?? 0) + 1 })
 }
 
 /** Review result. Box 5 + correct = mastered (removed). */
