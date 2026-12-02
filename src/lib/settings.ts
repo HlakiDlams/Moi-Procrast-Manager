@@ -97,7 +97,8 @@ export const DEFAULT_SETTINGS: Settings = {
   countdownLabel: 'Final exams',
   matricStart: '2027-10-27',
   showCountdown: true,
-  uiScale: Number(saved('hp-ui-scale')) || 80,
+  // 80% suits a phone screen; a computer screen is viewed from further away, so it starts at 100%
+  uiScale: Number(saved('hp-ui-scale')) || (typeof window !== 'undefined' && window.desktop ? 100 : 80),
   theme: saved('hp-theme') || 'rose',
   mode: (saved('hp-mode') as 'dark' | 'gray' | 'light') || 'dark',
   onboarded: false,

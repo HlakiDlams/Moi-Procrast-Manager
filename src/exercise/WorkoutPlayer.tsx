@@ -1,4 +1,4 @@
-import { ChevronRight, Play, Trophy, Wind } from '../icons'
+import { ChevronRight, Play, Trophy, Wind, X } from '../icons'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { EXERCISES, WARMUP, type Step } from './library'
 import { db, localDay } from '../lib/db'
@@ -193,7 +193,9 @@ export default function WorkoutPlayer({
             if (confirm('Stop the workout? What you did so far will be saved.')) finishWorkout(false)
           }}
           aria-label="Stop"
-        ></button>
+        >
+          <X size={18} />
+        </button>
         <div className="bar thick player-bar">
           <div className="bar-fill" style={{ width: `${pct}%` }} />
         </div>

@@ -112,10 +112,10 @@ function start() {
   session.defaultSession.setPermissionCheckHandler((wc, permission) => permission === 'notifications')
 
   const win = new BrowserWindow({
-    width: 500,
-    height: 880,
+    width: 1200,
+    height: 820,
     minWidth: 380,
-    minHeight: 600,
+    minHeight: 560,
     title: TITLE,
     icon: path.join(__dirname, 'build', 'icon.png'),
     backgroundColor: '#111113',

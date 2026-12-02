@@ -3145,12 +3145,6 @@ a.list-row {
   opacity: 0;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  * {
-    animation: none !important;
-    transition: none !important;
-  }
-}
 
 /* end-of-course barrier and "next update" notes */
 .barrier {
@@ -3173,4 +3167,131 @@ a.list-row {
   background: var(--card-2);
   color: var(--muted);
   margin: 0;
+}
+
+/* ---------- computers and landscape tablets ---------- */
+.sidebar {
+  display: none;
+}
+@media (min-width: 900px) {
+  .app {
+    max-width: none;
+    margin: 0;
+    padding-top: 0;
+    display: grid;
+    grid-template-columns: 15.5rem minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    align-items: start;
+  }
+  .bottomnav {
+    display: none;
+  }
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    padding: 1.5rem 0.75rem;
+    background: var(--nav-bg);
+    border-right: 1px solid var(--line);
+    overflow-y: auto;
+  }
+  .side-brand {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: var(--fs-lg);
+    padding: 0.25rem 0.75rem 1.25rem;
+  }
+  .side-btn {
+    all: unset;
+    box-sizing: border-box;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 0.875rem;
+    border-radius: var(--r-md);
+    color: var(--muted);
+    font-weight: 600;
+    transition:
+      background 0.15s,
+      color 0.15s;
+  }
+  .side-btn:hover {
+    background: var(--card-2);
+    color: var(--text);
+  }
+  .side-btn.active {
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+    color: var(--accent-ink);
+  }
+  .side-btn:focus-visible {
+    outline: 2px solid var(--accent-ink);
+    outline-offset: 2px;
+  }
+  .topbar,
+  .screen {
+    grid-column: 2;
+    width: min(100%, 78rem);
+    margin-inline: auto;
+  }
+  .topbar {
+    padding: 1.5rem 2rem 0.5rem;
+  }
+  .screen {
+    padding: 0.5rem 2rem 2.5rem;
+  }
+
+  /* dashboards flow into two columns, balanced by height */
+  .screen:not([data-tab='planner']) > .stack {
+    display: block;
+    column-count: 2;
+    column-gap: 1.5rem;
+  }
+  .screen:not([data-tab='planner']) > .stack > * {
+    break-inside: avoid;
+    margin-bottom: 1rem;
+  }
+  /* a heading stays with the card under it */
+  .screen > .stack > .label,
+  .screen > .stack > .section-title {
+    break-after: avoid;
+    margin-bottom: 0.5rem;
+  }
+  .screen > .stack > .today-head,
+  .screen > .stack > .hero {
+    column-span: all;
+  }
+  .screen[data-tab='planner'] > .stack {
+    max-width: 56rem;
+    margin-inline: auto;
+  }
+
+  /* full-screen things keep a readable column but cover the whole window */
+  .player {
+    left: 0;
+    right: 0;
+    max-width: none;
+    margin: 0;
+    padding-inline: max(1rem, calc((100% - 38rem) / 2));
+  }
+  .feedback {
+    max-width: none;
+    margin: 0;
+    padding-inline: max(1rem, calc((100% - 38rem) / 2));
+  }
+  .sheet {
+    bottom: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
 }

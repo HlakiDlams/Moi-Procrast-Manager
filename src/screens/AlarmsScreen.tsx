@@ -1,4 +1,4 @@
-import { RotateCw } from '../icons'
+import { RotateCw, Trash2 } from '../icons'
 import { useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, type Alarm } from '../lib/db'
@@ -254,7 +254,9 @@ export default function AlarmsScreen() {
                       db.alarms.delete(a.id!)
                     }}
                     aria-label="Delete alarm"
-                  ></button>
+                  >
+                    <Trash2 size={18} />
+                  </button>
                 </div>
               </li>
             ))}

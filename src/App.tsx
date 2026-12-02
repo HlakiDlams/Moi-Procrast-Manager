@@ -119,7 +119,7 @@ export default function App() {
           )}
         </header>
 
-        <main className="screen" key={tab}>
+        <main className="screen" key={tab} data-tab={tab}>
           <ErrorBoundary key={tab} onHome={() => go('today')}>
             <Screen tab={tab} go={go} />
           </ErrorBoundary>
@@ -147,6 +147,20 @@ export default function App() {
             </div>
           </div>
         )}
+
+        {/* wide windows (computers, tablets in landscape) get a side menu instead of the bottom bar */}
+        <aside className="sidebar" aria-label="Sections">
+          <div className="side-brand">Un-procrast-inator</div>
+          {TABS.filter((t) => !t.hidden).map((t) => {
+            const on = tab === t.id || (t.id === 'study' && tab === 'homework')
+            return (
+              <button key={t.id} className={'side-btn' + (on ? ' active' : '')} style={theme.tabVars(t.id)} onClick={() => go(t.id)} aria-current={on ? 'page' : undefined}>
+                <t.icon size={20} strokeWidth={on ? 2.2 : 1.75} />
+                <span>{t.label}</span>
+              </button>
+            )
+          })}
+        </aside>
 
         <nav className="bottomnav" aria-label="Main">
           {primary.map((t) => (
