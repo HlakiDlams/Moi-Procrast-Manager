@@ -1,0 +1,35 @@
+{
+  "name": "un-procrast-inator-desktop",
+  "version": "3.1.0",
+  "description": "Un-procrast-inator for Windows: your study and life planner that beats procrastination.",
+  "author": "HFactor543 Studios",
+  "homepage": "https://github.com/HlakiDlams/Moi-Procrast-Manager",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis portable --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.6.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.hfactor543.unprocrastinator",
+    "productName": "Un-procrast-inator",
+    "copyright": "Copyright © 2026 HFactor543 Studios",
+    "directories": { "output": "dist-win", "buildResources": "build" },
+    "files": ["main.cjs", "preload.cjs", "app/**/*", "package.json"],
+    "asar": true,
+    "win": { "icon": "build/icon.png", "target": ["nsis", "portable"] },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "artifactName": "Un-procrast-inator-Setup-${version}.${ext}"
+    },
+    "portable": { "artifactName": "Un-procrast-inator-${version}-portable.${ext}" }
+  }
+}

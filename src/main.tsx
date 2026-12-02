@@ -13,7 +13,8 @@ applySavedScale()
 applySavedTheme()
 
 // The Android app ships its files inside the APK, so it doesn't need a service worker.
-if (!isNative) registerSW({ immediate: true })
+// the Windows app serves its own files, so it needs no service worker
+if (!isNative && !window.desktop) registerSW({ immediate: true })
 
 // Ask the browser not to evict our IndexedDB data when storage is low.
 navigator.storage?.persist?.().catch(() => {})

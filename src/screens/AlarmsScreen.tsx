@@ -4,7 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { db, type Alarm } from '../lib/db'
 import { setSetting, useSettings } from '../lib/settings'
 import { pendingCount, permissionState, requestPermission, scheduleOne, TEST_ID } from '../lib/notify'
-import { Clock, isAndroid, isIOS, isNative } from '../lib/platform'
+import { Clock, isAndroid, isIOS, isNative, isDesktop } from '../lib/platform'
 
 const DAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
@@ -310,9 +310,11 @@ export default function AlarmsScreen() {
         </section>
       ) : (
         <section className="card warn-card">
-          <h2>Browser version</h2>
+          <h2>{isDesktop ? 'Windows app' : 'Browser version'}</h2>
           <p className="small">
-            Here, reminders and alarms only work while the app is open or recently used. Install the Android app for reminders that come even when it's closed, plus alarms in your Clock app.
+            {isDesktop
+              ? 'Reminders appear while the app is running. You can minimise it, but if you close it they stop. Use the Android app for reminders that come even when it is closed, plus alarms in your Clock app.'
+              : "Here, reminders and alarms only work while the app is open or recently used. Install the Android app for reminders that come even when it's closed, plus alarms in your Clock app."}
           </p>
         </section>
       )}

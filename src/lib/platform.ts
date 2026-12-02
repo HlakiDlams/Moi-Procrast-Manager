@@ -4,6 +4,19 @@ import { Capacitor, registerPlugin } from '@capacitor/core'
 export const isNative = Capacitor.isNativePlatform()
 /** 'android' | 'ios' | 'web' */
 export const platform = Capacitor.getPlatform()
+/** Set by the Windows app's preload script. */
+export interface DesktopBridge {
+  platform: string
+  fetch: (id: string, url: string, init?: { method?: string; headers?: Record<string, string>; body?: string }) => Promise<{ status: number; ok: boolean; text: string }>
+  abort: (id: string) => void
+}
+declare global {
+  interface Window {
+    desktop?: DesktopBridge
+  }
+}
+/** True inside the Windows app. */
+export const isDesktop = typeof window !== 'undefined' && !!window.desktop
 export const isAndroid = platform === 'android'
 export const isIOS = platform === 'ios'
 

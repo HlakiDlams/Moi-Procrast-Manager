@@ -7,7 +7,7 @@ import { db } from '../lib/db'
 import { addXp } from '../lib/xp'
 import Legal from '../components/Legal'
 import Feedback from '../components/Feedback'
-import { PROVIDERS, providerOf, type ProviderId } from '../lib/mistral'
+import { PROVIDERS, aiRequest, providerOf, type ProviderId } from '../lib/mistral'
 
 function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
@@ -55,9 +55,7 @@ export default function SettingsScreen() {
     if (ai.id === 'custom' && !s.mistralTextModel.trim()) return setKeyStatus('Add a text model name first.')
     setKeyStatus('Checking…')
     try {
-      const r = await fetch(ai.base + '/models', {
-        headers: { Authorization: `Bearer ${s.mistralApiKey}` },
-      })
+      const r = await aiRequest(ai.base + '/models', { headers: { Authorization: `Bearer ${s.mistralApiKey}` } })
       setKeyStatus(r.ok ? 'Key works.' : `${ai.name} said ${r.status}. Check the key.`)
     } catch {
       setKeyStatus(`Couldn't reach ${ai.name}. Are you online?`)

@@ -1,0 +1,63 @@
+name: Build Windows app
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Build web app
+        run: |
+          npm ci
+          npm run build
+
+      - name: Copy web app into the desktop project
+        run: |
+          rm -rf desktop/app
+          cp -r dist desktop/app
+          # the desktop app serves its own files, so it needs no service worker
+          rm -f desktop/app/sw.js desktop/app/workbox-*.js
+          cd desktop
+          npm pkg set version="$(node -p "require('../package.json').version")"
+
+      - name: Build installer and portable exe
+        working-directory: desktop
+        run: |
+          npm ci
+          npm run dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: un-procrast-inator-windows
+          path: |
+            desktop/dist-win/*.exe
+
+      - name: Publish as "windows-latest" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          gh release delete windows-latest -y --cleanup-tag || true
+          gh release create windows-latest desktop/dist-win/*.exe \
+            --title "Un-procrast-inator for Windows ${VERSION} (build ${GITHUB_RUN_NUMBER})" \
+            --notes "Windows app built from ${GITHUB_REF_NAME} @ ${GITHUB_SHA::7}, build #${GITHUB_RUN_NUMBER}. Download the Setup file to install, or the portable file to run without installing. Windows may show a blue 'Windows protected your PC' screen because the app is not code-signed yet: choose More info, then Run anyway." \
+            --target "${GITHUB_SHA}" --latest=false

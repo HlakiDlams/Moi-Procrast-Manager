@@ -1,4 +1,5 @@
 import { getSettings } from './settings'
+import { isDesktop } from './platform'
 
 /**
  * AI chat API. Mistral by default; OpenAI or any OpenAI-compatible service also works.
@@ -53,15 +54,38 @@ export async function hasKey() {
   return !!(await getSettings()).mistralApiKey.trim()
 }
 
-async function call(url: string, name: string, body: object, key: string, signal?: AbortSignal): Promise<string> {
-  let r: Response
+export interface HttpReply {
+  status: number
+  ok: boolean
+  text: () => Promise<string>
+}
+
+/**
+ * One way to call an AI service. In the browser and the phone apps this is fetch.
+ * In the Windows app the request is made by the main process, which has no browser restrictions.
+ */
+export async function aiRequest(url: string, init: { method?: string; headers?: Record<string, string>; body?: string }, signal?: AbortSignal): Promise<HttpReply> {
+  if (!isDesktop) return fetch(url, { ...init, signal })
+  const id = crypto.randomUUID()
+  const onAbort = () => window.desktop!.abort(id)
+  signal?.addEventListener('abort', onAbort)
   try {
-    r = await fetch(url, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify(body),
-      signal,
-    })
+    if (signal?.aborted) throw new DOMException('Aborted', 'AbortError')
+    const r = await window.desktop!.fetch(id, url, init)
+    if (signal?.aborted) throw new DOMException('Aborted', 'AbortError')
+    return { status: r.status, ok: r.ok, text: async () => r.text }
+  } catch (e) {
+    if (signal?.aborted) throw new DOMException('Aborted', 'AbortError')
+    throw e
+  } finally {
+    signal?.removeEventListener('abort', onAbort)
+  }
+}
+
+async function call(url: string, name: string, body: object, key: string, signal?: AbortSignal): Promise<string> {
+  let r: HttpReply
+  try {
+    r = await aiRequest(url, { method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) }, signal)
   } catch (e) {
     if ((e as Error).name === 'AbortError') throw e
     throw new MistralError('network', `Couldn't reach ${name}. Check your internet connection.`)

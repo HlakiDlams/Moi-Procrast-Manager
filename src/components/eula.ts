@@ -10,7 +10,7 @@ export const EULA: EulaSection[] = [
   {
     title: '1. Who this agreement is between',
     body: [
-      'This End User License Agreement ("EULA") is a legal agreement between you ("you" or "the User") and HFactor543 Studios ("we", "us" or "the Licensor"), the creator and owner of Un-procrast-inator ("the Software"), including its Android, iOS and web versions.',
+      'This End User License Agreement ("EULA") is a legal agreement between you ("you" or "the User") and HFactor543 Studios ("we", "us" or "the Licensor"), the creator and owner of Un-procrast-inator ("the Software"), including its Android, iOS, Windows and web versions.',
       'By downloading, installing or using the Software you agree to this EULA. If you do not agree, do not install or use it. If you are under 18, a parent or guardian must agree to this EULA for you, and should help you with the AI features and with sending feedback.',
     ],
   },

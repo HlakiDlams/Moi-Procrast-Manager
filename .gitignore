@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# desktop (Windows) build
+desktop/node_modules
+desktop/app
+desktop/dist-win
