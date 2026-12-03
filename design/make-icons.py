@@ -75,4 +75,8 @@ sp = canvas(2732, 2732, 0.22)
 for n in ['splash-2732x2732.png', 'splash-2732x2732-1.png', 'splash-2732x2732-2.png']:
     save(sp, f'{IOS}/Splash.imageset/{n}', flat=True)
 
+# Microsoft Store (AppX/MSIX) tile assets for the Windows app
+for name, (w, h, k) in {'StoreLogo': (50, 50, 0.72), 'Square44x44Logo': (44, 44, 0.78), 'Square150x150Logo': (150, 150, 0.66), 'Wide310x150Logo': (310, 150, 0.62), 'SmallTile': (71, 71, 0.7), 'LargeTile': (310, 310, 0.62)}.items():
+    save(canvas(w, h, k), f'desktop/build/appx/{name}.png', flat=True)
+
 print('brand colour #%02X%02X%02X' % BG)

@@ -45,6 +45,24 @@ jobs:
           npm ci
           npm run dist
 
+      # Microsoft Store package. Needs your Partner Center details: set the repository variables
+      # WINDOWS_IDENTITY, WINDOWS_PUBLISHER and WINDOWS_PUBLISHER_NAME. Until then it uses placeholders
+      # (fine for testing, rejected by the Store). It never blocks the installer above.
+      - name: Build Microsoft Store package (AppX)
+        working-directory: desktop
+        continue-on-error: true
+        env:
+          WINDOWS_IDENTITY: ${{ vars.WINDOWS_IDENTITY }}
+          WINDOWS_PUBLISHER: ${{ vars.WINDOWS_PUBLISHER }}
+          WINDOWS_PUBLISHER_NAME: ${{ vars.WINDOWS_PUBLISHER_NAME }}
+        run: npm run dist:store
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: un-procrast-inator-store-package
+          path: desktop/dist-win/*.appx
+          if-no-files-found: warn
+
       - uses: actions/upload-artifact@v4
         with:
           name: un-procrast-inator-windows
