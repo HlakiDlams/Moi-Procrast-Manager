@@ -1,0 +1,9 @@
+name = "unprocrastinator-relay"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+
+# Create the storage first:  npx wrangler kv namespace create TRANSFERS
+# then paste the id it prints below. (Or skip this file and use the Cloudflare dashboard: see README.md.)
+[[kv_namespaces]]
+binding = "TRANSFERS"
+id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"

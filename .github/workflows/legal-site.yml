@@ -1,0 +1,45 @@
+name: Publish privacy policy and EULA
+
+# Builds web pages from the same text the app uses and publishes them to the gh-pages branch,
+# which GitHub Pages serves (Settings, Pages, Deploy from a branch, gh-pages, / root).
+on:
+  push:
+    branches: [main, claude/hlakis-planner-pwa-jn58tw]
+    paths:
+      - src/components/eula.ts
+      - src/components/privacy.ts
+      - src/lib/inline.ts
+      - scripts/build-legal-site.ts
+      - .github/workflows/legal-site.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: legal-site
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build the pages
+        run: npx --yes tsx@4 scripts/build-legal-site.ts site
+
+      - name: Publish to the gh-pages branch
+        run: |
+          cd site
+          touch .nojekyll
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Publish privacy policy and EULA (${GITHUB_SHA::7})"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" gh-pages

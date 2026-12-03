@@ -1,0 +1,18 @@
+{
+  "name": "un-procrast-inator-desktop",
+  "version": "3.6.0",
+  "description": "Un-procrast-inator for Windows: your study and life planner that beats procrastination.",
+  "author": "HFactor543 Studios",
+  "homepage": "https://github.com/HlakiDlams/Moi-Procrast-Manager",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --config electron-builder.cjs --win nsis portable --x64 --publish never",
+    "dist:store": "electron-builder --config electron-builder.cjs --win appx --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.6.0",
+    "electron-builder": "26.18.0"
+  }
+}
