@@ -69,6 +69,11 @@ export default function Legal({ start = 'privacy', onClose }: { start?: Tab; onC
                 <b>Feedback.</b> The Send feedback screen shows exactly what it would send: your message and, if you leave it ticked, the app version, screen, theme, window size and device type. It is
                 only sent when you tap Email or Open on GitHub, to the developer. It never includes your name, profile, health logs, schedule or marks. A GitHub issue is public.
               </li>
+              <li>
+                <b>Moving your data to another device.</b> If you tap Send my data, a copy of your data is locked on your device with a one-time code and held for up to 10 minutes on a transfer
+                service run by HFactor543 Studios on Cloudflare. The code never leaves your devices, so neither we nor Cloudflare can read the copy. It is deleted when your other device collects it,
+                or after 10 minutes. Like any internet service, it sees normal connection details such as your IP address and the time. Your AI key is only included if you tick the box.
+              </li>
             </ul>
 
             <h3>Permissions</h3>

@@ -7,6 +7,8 @@ import { db } from '../lib/db'
 import { addXp } from '../lib/xp'
 import Legal from '../components/Legal'
 import Feedback from '../components/Feedback'
+import TransferPanel from '../transfer/TransferPanel'
+import { clearRestorePoint } from '../transfer/restorePoint'
 import { PROVIDERS, aiRequest, providerOf, type ProviderId } from '../lib/mistral'
 
 function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
@@ -79,6 +81,8 @@ export default function SettingsScreen() {
     await Promise.all(db.tables.map((t) => t.clear()))
     // theme and display size are remembered outside the database
     for (const k of Object.keys(localStorage)) if (k.startsWith('hp-')) localStorage.removeItem(k)
+    // the restore point holds a copy of the old data, so it goes too
+    await clearRestorePoint().catch(() => {})
     setMsg('All data deleted from this device.')
   }
 
@@ -199,6 +203,8 @@ export default function SettingsScreen() {
           </div>
         </div>
       </section>
+
+      <TransferPanel />
 
       <section className="sec">
         <h2 className="section-title">Backup</h2>

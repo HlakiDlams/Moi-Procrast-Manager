@@ -46,7 +46,7 @@ export const EULA: EulaSection[] = [
     title: '5. Your data and privacy',
     body: [
       'The Software stores your information on your own device: your name and profile, schedule, study progress, homework checks, health and wellbeing logs (including optional period and symptom logs), goals and settings. There are no accounts, ads, analytics or tracking. HFactor543 Studios does not collect, sell or share your personal information.',
-      'Data leaves your device only when you start it: using an AI feature with your own API key (sent to the AI service you picked), sending feedback, exporting a backup, or setting an alarm in your phone’s Clock app. The Privacy tab explains each of these. We handle personal information in line with the Protection of Personal Information Act 4 of 2013 (POPIA).',
+      'Data leaves your device only when you start it: using an AI feature with your own API key (sent to the AI service you picked), sending feedback, exporting a backup, moving your data to another device with a one-time code, or setting an alarm in your phone’s Clock app. The Privacy tab explains each of these. We handle personal information in line with the Protection of Personal Information Act 4 of 2013 (POPIA).',
       'If a future version collects personal information, we will tell you first and update the Privacy tab.',
       'You are responsible for backing up your own data (Settings, Backup, Export). If you uninstall the Software, clear its storage, or your device is lost or damaged, your data may be lost.',
     ],

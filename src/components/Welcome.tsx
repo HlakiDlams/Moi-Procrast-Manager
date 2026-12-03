@@ -9,6 +9,8 @@ import { db } from '../lib/db'
 import { COURSES } from '../study/courses'
 import { MORE_SCHOOL_SUBJECTS, applySetup, subjectNameOf } from '../lib/setup'
 import Legal from './Legal'
+import { Receive } from '../transfer/TransferDialog'
+import { relayConfigured } from '../transfer/relay'
 
 const GENDERS = ['Female', 'Male', 'Non-binary', 'Prefer not to say']
 
@@ -34,6 +36,7 @@ export default function Welcome({ s }: { s: Settings }) {
   // step 1
   const [name, setName] = useState(s.name)
   const [legal, setLegal] = useState(false)
+  const [receive, setReceive] = useState(false)
   const [gender, setGender] = useState<string | null>(null)
   const [theme, setTheme] = useState(s.theme)
   const [mode, setMode] = useState<Mode>(s.mode)
@@ -161,6 +164,15 @@ export default function Welcome({ s }: { s: Settings }) {
               </button>
               .
             </p>
+            {relayConfigured && (
+              <p className="field-hint center">
+                Already use the app on another device?{' '}
+                <button type="button" className="link-btn small" onClick={() => setReceive(true)}>
+                  Bring your data over
+                </button>
+              </p>
+            )}
+            {receive && <Receive welcome onClose={() => setReceive(false)} />}
             {legal && <Legal onClose={() => setLegal(false)} />}
           </form>
         )}
