@@ -27,3 +27,6 @@ dist-ssr
 desktop/node_modules
 desktop/app
 desktop/dist-win
+
+# generated legal web pages
+site/

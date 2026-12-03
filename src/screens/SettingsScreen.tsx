@@ -264,7 +264,9 @@ export default function SettingsScreen() {
             Made by <strong>HFactor543 Studios</strong>
           </p>
           <p className="muted small">Your data stays on this device. No accounts, ads or tracking.</p>
-          {getAcceptance() && <p className="muted small">You agreed to the EULA on {new Date(getAcceptance()!.at).toLocaleDateString('en-ZA', { day: 'numeric', month: 'long', year: 'numeric' })}.</p>}
+          {getAcceptance() && (
+            <p className="muted small">You agreed to the EULA and privacy policy on {new Date(getAcceptance()!.at).toLocaleDateString('en-ZA', { day: 'numeric', month: 'long', year: 'numeric' })}.</p>
+          )}
           <div className="btn-row">
             <button className="btn btn-primary" style={{ flex: 1 }} onClick={() => setFeedback(true)}>
               Send feedback

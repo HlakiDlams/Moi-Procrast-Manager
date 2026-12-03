@@ -1,4 +1,4 @@
-import { EULA_VERSION } from '../components/eula'
+import { LEGAL_VERSION } from '../components/legalVersion'
 
 const KEY = 'hp-eula'
 
@@ -20,10 +20,10 @@ export function getAcceptance(): Acceptance | null {
 }
 
 /** True when this device has agreed to the CURRENT text. */
-export const hasAgreed = () => getAcceptance()?.v === EULA_VERSION
+export const hasAgreed = () => getAcceptance()?.v === LEGAL_VERSION
 
 export function recordAgreement(): Acceptance {
-  const a: Acceptance = { v: EULA_VERSION, at: new Date().toISOString() }
+  const a: Acceptance = { v: LEGAL_VERSION, at: new Date().toISOString() }
   try {
     localStorage.setItem(KEY, JSON.stringify(a))
   } catch {

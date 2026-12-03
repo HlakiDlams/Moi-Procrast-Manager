@@ -1,10 +1,6 @@
 /** The End User Licence Agreement. A string is a paragraph; an array is a bullet list. */
 export const EULA_EFFECTIVE = '3 December 2026'
 
-/** One line on what changed, shown to people who agreed to an earlier version. Keep it up to date when you edit the text. */
-export const EULA_CHANGES =
-  'You now read and agree to this agreement before using the app, and again whenever it changes. Section 5 now covers moving your data to another device with a one-time code.'
-
 export interface EulaSection {
   title: string
   body: (string | string[])[]
@@ -121,17 +117,3 @@ export const EULA: EulaSection[] = [
     ],
   },
 ]
-
-/**
- * Identifies this exact text. It is worked out from the words themselves, so ANY edit to the agreement
- * (even a typo) makes every device ask for agreement again. Nothing to remember to bump.
- */
-export const EULA_VERSION = (() => {
-  const text = JSON.stringify([EULA_EFFECTIVE, EULA])
-  let h = 0x811c9dc5
-  for (let i = 0; i < text.length; i++) {
-    h ^= text.charCodeAt(i)
-    h = Math.imul(h, 0x01000193)
-  }
-  return (h >>> 0).toString(16).padStart(8, '0')
-})()

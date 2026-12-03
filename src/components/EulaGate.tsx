@@ -1,8 +1,9 @@
 import { App as CapApp } from '@capacitor/app'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { EULA_CHANGES, EULA_EFFECTIVE } from './eula'
+import { EULA_EFFECTIVE } from './eula'
+import { LEGAL_CHANGES } from './legalVersion'
+import PrivacyText from './PrivacyText'
 import EulaText from './EulaText'
-import Legal from './Legal'
 import { getAcceptance, recordAgreement } from '../lib/eulaAccept'
 import { isIOS, isNative } from '../lib/platform'
 
@@ -17,7 +18,6 @@ export default function EulaGate({ onAgree }: { onAgree: () => void }) {
   const [atEnd, setAtEnd] = useState(false)
   const [checked, setChecked] = useState(false)
   const [declined, setDeclined] = useState(false)
-  const [privacy, setPrivacy] = useState(false)
 
   const measure = useCallback(() => {
     const el = box.current
@@ -58,17 +58,13 @@ export default function EulaGate({ onAgree }: { onAgree: () => void }) {
   return (
     <div className="eula-gate" role="dialog" aria-modal="true" aria-labelledby="eula-title">
       <div className="eula-card">
-        <h1 id="eula-title">{changed ? 'Our agreement has changed' : 'Before you start'}</h1>
-        <p className="muted small">{changed ? `New version effective ${EULA_EFFECTIVE}. ${EULA_CHANGES}` : 'Please read this agreement. Scroll to the end, then agree to continue.'}</p>
-        <div className="eula-scroll" ref={box} onScroll={measure} tabIndex={0} aria-label="End User License Agreement">
+        <h1 id="eula-title">{changed ? 'Our terms have changed' : 'Before you start'}</h1>
+        <p className="muted small">
+          {changed ? `New version effective ${EULA_EFFECTIVE}. ${LEGAL_CHANGES}` : 'Please read the agreement and the privacy policy. Scroll to the end, then agree to continue.'}
+        </p>
+        <div className="eula-scroll" ref={box} onScroll={measure} tabIndex={0} aria-label="End User License Agreement and Privacy Policy">
           <EulaText />
-          <p className="small">
-            How the app handles your information is explained in the{' '}
-            <button type="button" className="link-btn small" style={{ padding: 0 }} onClick={() => setPrivacy(true)}>
-              privacy policy
-            </button>
-            .
-          </p>
+          <PrivacyText />
         </div>
         {!atEnd && <p className="field-hint">Scroll to the end to continue.</p>}
         <label className="toggle">
@@ -92,7 +88,6 @@ export default function EulaGate({ onAgree }: { onAgree: () => void }) {
           </button>
         </div>
       </div>
-      {privacy && <Legal start="privacy" onClose={() => setPrivacy(false)} />}
     </div>
   )
 }
