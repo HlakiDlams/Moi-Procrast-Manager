@@ -5,6 +5,8 @@ import { useHashTab } from './lib/useHashTab'
 import { useXpStats } from './lib/xp'
 import { applyScale, useSettings, useSettingsLoaded } from './lib/settings'
 import Welcome from './components/Welcome'
+import EulaGate from './components/EulaGate'
+import { hasAgreed } from './lib/eulaAccept'
 import ErrorBoundary from './components/ErrorBoundary'
 import { applyTheme, resolveTheme, ThemeContext } from './lib/themes'
 import TodayScreen from './screens/TodayScreen'
@@ -63,6 +65,7 @@ function headerDate() {
 export default function App() {
   const [tab, navigate] = useHashTab()
   const [moreOpen, setMoreOpen] = useState(false)
+  const [agreed, setAgreed] = useState(hasAgreed)
   const go = (t: TabId) => {
     setMoreOpen(false)
     navigate(t)
@@ -105,7 +108,7 @@ export default function App() {
   return (
     <ThemeContext.Provider value={theme}>
       <div className="app" style={theme.tabVars(def.id)}>
-        <header className="topbar">
+        <header className="topbar" inert={!agreed}>
           <button className="brand" onClick={() => go('profile')} aria-label="Open my profile">
             {tab === 'today' && <span className="brand-name">Un-procrast-inator</span>}
             <span className="page-title">{tab === 'today' ? headerDate() : def.label}</span>
@@ -119,13 +122,18 @@ export default function App() {
           )}
         </header>
 
-        <main className="screen" key={tab} data-tab={tab}>
+        <main className="screen" key={tab} data-tab={tab} inert={!agreed}>
           <ErrorBoundary key={tab} onHome={() => go('today')}>
             <Screen tab={tab} go={go} />
           </ErrorBoundary>
         </main>
 
-        {loaded && !loaded.onboarded && <Welcome s={loaded} />}
+        {loaded && !loaded.onboarded && (
+          <div inert={!agreed} style={{ display: 'contents' }}>
+            <Welcome s={loaded} />
+          </div>
+        )}
+        {!agreed && <EulaGate onAgree={() => setAgreed(true)} />}
         <FocusOverlay />
         <PlayOverlay />
         <Alerts />
@@ -149,7 +157,7 @@ export default function App() {
         )}
 
         {/* wide windows (computers, tablets in landscape) get a side menu instead of the bottom bar */}
-        <aside className="sidebar" aria-label="Sections">
+        <aside className="sidebar" aria-label="Sections" inert={!agreed}>
           <div className="side-brand">Un-procrast-inator</div>
           {TABS.filter((t) => !t.hidden).map((t) => {
             const on = tab === t.id || (t.id === 'study' && tab === 'homework')
@@ -162,7 +170,7 @@ export default function App() {
           })}
         </aside>
 
-        <nav className="bottomnav" aria-label="Main">
+        <nav className="bottomnav" aria-label="Main" inert={!agreed}>
           {primary.map((t) => (
             <button
               key={t.id}

@@ -8,6 +8,7 @@ import { addXp } from '../lib/xp'
 import Legal from '../components/Legal'
 import Feedback from '../components/Feedback'
 import TransferPanel from '../transfer/TransferPanel'
+import { getAcceptance } from '../lib/eulaAccept'
 import { clearRestorePoint } from '../transfer/restorePoint'
 import { PROVIDERS, aiRequest, providerOf, type ProviderId } from '../lib/mistral'
 
@@ -263,6 +264,7 @@ export default function SettingsScreen() {
             Made by <strong>HFactor543 Studios</strong>
           </p>
           <p className="muted small">Your data stays on this device. No accounts, ads or tracking.</p>
+          {getAcceptance() && <p className="muted small">You agreed to the EULA on {new Date(getAcceptance()!.at).toLocaleDateString('en-ZA', { day: 'numeric', month: 'long', year: 'numeric' })}.</p>}
           <div className="btn-row">
             <button className="btn btn-primary" style={{ flex: 1 }} onClick={() => setFeedback(true)}>
               Send feedback

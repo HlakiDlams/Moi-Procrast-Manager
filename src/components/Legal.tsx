@@ -1,7 +1,8 @@
 import { X } from '../icons'
 import { useState } from 'react'
 
-import { EULA, EULA_EFFECTIVE } from './eula'
+import { EULA_EFFECTIVE } from './eula'
+import EulaText from './EulaText'
 
 export const LEGAL_UPDATED = EULA_EFFECTIVE
 const REPO = 'github.com/HlakiDlams/Moi-Procrast-Manager'
@@ -102,29 +103,7 @@ export default function Legal({ start = 'privacy', onClose }: { start?: Tab; onC
           </div>
         )}
 
-        {tab === 'eula' && (
-          <div className="legal-body">
-            <h3 style={{ marginTop: 0 }}>Un-procrast-inator: End User License Agreement</h3>
-            <p className="muted small">HFactor543 Studios · Effective {EULA_EFFECTIVE}</p>
-            <p>Please read this agreement before using the Software. By installing or using it, you agree to these terms.</p>
-            {EULA.map((sec) => (
-              <section key={sec.title}>
-                <h3>{sec.title}</h3>
-                {sec.body.map((b, i) =>
-                  typeof b === 'string' ? (
-                    <p key={i}>{b}</p>
-                  ) : (
-                    <ul key={i}>
-                      {b.map((li) => (
-                        <li key={li}>{li}</li>
-                      ))}
-                    </ul>
-                  ),
-                )}
-              </section>
-            ))}
-          </div>
-        )}
+        {tab === 'eula' && <EulaText />}
 
         {tab === 'licences' && (
           <div className="legal-body">

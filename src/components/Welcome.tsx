@@ -158,11 +158,11 @@ export default function Welcome({ s }: { s: Settings }) {
               Next <ChevronRight size={16} />
             </button>
             <p className="field-hint center">
-              Everything you enter stays on this device. By continuing you agree to the{' '}
+              Everything you enter stays on this device. You can read the{' '}
               <button type="button" className="link-btn small" onClick={() => setLegal(true)}>
                 EULA and privacy policy
-              </button>
-              .
+              </button>{' '}
+              any time.
             </p>
             {relayConfigured && (
               <p className="field-hint center">
