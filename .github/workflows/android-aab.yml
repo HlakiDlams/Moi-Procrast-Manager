@@ -45,6 +45,7 @@ jobs:
             -storepass "$PASS" -keypass "$PASS" \
             -dname "CN=Hlakaniphile Dlamini, O=HFactor543 Studios, C=ZA"
           printf "alias: upload\npassword: %s\n" "$PASS" > signing/keystore-info.txt
+          zip -q -d android/app/build/outputs/bundle/release/app-release.aab 'META-INF/*' || true
           jarsigner -keystore signing/upload.keystore -storepass "$PASS" \
             -sigalg SHA256withRSA -digestalg SHA-256 \
             android/app/build/outputs/bundle/release/app-release.aab upload
