@@ -1,6 +1,7 @@
 name: Build Android AAB (Play Store)
 
 on:
+  push:
   workflow_dispatch:
 
 jobs:
