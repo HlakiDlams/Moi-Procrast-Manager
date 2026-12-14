@@ -4,8 +4,7 @@ android {
     namespace = "za.hlaki.planner"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "za.hlaki.planner"
-        minSdkVersion rootProject.ext.minSdkVersion
+        applicationId "com.UnProcrastinator.HFactor543_Studios"
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode = Integer.parseInt(System.getenv("GITHUB_RUN_NUMBER") ?: "1")
         versionName "3.6"
