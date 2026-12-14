@@ -1,0 +1,60 @@
+name: Build Android AAB (Play Store)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  aab:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Build web app
+        run: |
+          npm ci
+          npm run build
+
+      - name: Copy web app into Android project
+        run: npx cap sync android
+
+      - name: Build release bundle
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew bundleRelease --no-daemon
+
+      - name: Create upload key and sign the bundle
+        run: |
+          mkdir -p signing
+          PASS=$(openssl rand -hex 16)
+          echo "::add-mask::$PASS"
+          keytool -genkeypair -keystore signing/upload.keystore \
+            -alias upload -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass "$PASS" -keypass "$PASS" \
+            -dname "CN=Hlakaniphile Dlamini, O=HFactor543 Studios, C=ZA"
+          printf "alias: upload\npassword: %s\n" "$PASS" > signing/keystore-info.txt
+          jarsigner -keystore signing/upload.keystore -storepass "$PASS" \
+            -sigalg SHA256withRSA -digestalg SHA-256 \
+            android/app/build/outputs/bundle/release/app-release.aab upload
+          cp android/app/build/outputs/bundle/release/app-release.aab un-procrast-inator.aab
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: play-store-bundle
+          path: un-procrast-inator.aab
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KEEP-SAFE-signing-key
+          path: signing/
