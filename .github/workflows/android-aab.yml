@@ -35,18 +35,14 @@ jobs:
           chmod +x gradlew
           ./gradlew bundleRelease --no-daemon
 
-      - name: Create upload key and sign the bundle
+      - name: Sign the bundle with the saved upload key
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
-          mkdir -p signing
-          PASS=$(openssl rand -hex 16)
-          echo "::add-mask::$PASS"
-          keytool -genkeypair -keystore signing/upload.keystore \
-            -alias upload -keyalg RSA -keysize 2048 -validity 10000 \
-            -storepass "$PASS" -keypass "$PASS" \
-            -dname "CN=Hlakaniphile Dlamini, O=HFactor543 Studios, C=ZA"
-          printf "alias: upload\npassword: %s\n" "$PASS" > signing/keystore-info.txt
+          echo "$KS_B64" | base64 -d > upload.keystore
           zip -q -d android/app/build/outputs/bundle/release/app-release.aab 'META-INF/*' || true
-          jarsigner -keystore signing/upload.keystore -storepass "$PASS" \
+          jarsigner -keystore upload.keystore -storepass "$KS_PASS" \
             -sigalg SHA256withRSA -digestalg SHA-256 \
             android/app/build/outputs/bundle/release/app-release.aab upload
           cp android/app/build/outputs/bundle/release/app-release.aab un-procrast-inator.aab
@@ -55,8 +51,3 @@ jobs:
         with:
           name: play-store-bundle
           path: un-procrast-inator.aab
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: KEEP-SAFE-signing-key
-          path: signing/
